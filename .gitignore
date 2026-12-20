@@ -1,0 +1,4 @@
+/build/
+/juce-host/build/
+/sdk-host/swstress
+.DS_Store
