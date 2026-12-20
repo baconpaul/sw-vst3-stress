@@ -249,7 +249,14 @@ tresult PLUGIN_API Handler::restartComponent(int32 flags)
         return kResultTrue;
     }
 
-    // the #697 model: post to the message thread and wait for it
+    // the #697 model: a re-entrant restart is posted to the message thread and waited for
+    const bool reentrant = onMain() && (tInSetActive > 0 || tInRestart > 0);
+    if (onMain() && !reentrant)
+    {
+        handleRestartOnMain(plug, flags);
+        return kResultTrue;
+    }
+
     auto sem = dispatch_semaphore_create(0);
     auto *ps = new Posted{&plug, flags, sem};
     dispatch_async_f(dispatch_get_main_queue(), ps, runPosted);

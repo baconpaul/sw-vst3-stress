@@ -26,7 +26,7 @@ juce-host/build/swjucehost_artefacts/Release/swjucehost --seconds 90 --instances
 `sdk-host/swstress.cpp` is a host built directly on the VST3 SDK's hosting classes. It records each `restartComponent` by where it arrived from: inside the host's `setActive`, nested in the host's own restart handler, the run loop (the wrapper's idle), or off the main thread.
 
 - `--mode juce` answers a restart the way JUCE 8 does: on the message thread it handles it there and then, with `kIoChanged` meaning deactivate and reactivate; from any other thread it posts it to the message thread.
-- `--mode wait` follows the model in clap-wrapper #697: post the restart to the main thread and wait. A 2s timeout means a would-be deadlock is counted instead of hanging.
+- `--mode wait` follows the model in clap-wrapper #697. A restart that arrives on the main thread while the host is inside its own `setActive` or restart handler is posted to the main thread and waited for, which can never complete. A 2s timeout means that would-be deadlock is counted instead of hanging. A restart from the main thread's run loop is handled where it arrives, as in juce mode. One from another thread is posted and waited for, which completes.
 - `--rude` adds a thread calling `getLatencySamples`, `getParamNormalized` and `getState` off the main thread.
 
 It links the static libraries the wrapper's `vst3_validator` target builds, so build that first in the plugin's build directory:
